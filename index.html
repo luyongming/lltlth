@@ -1,0 +1,3160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>路路通轮胎行</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --font-size-base: 14px;
+            --font-size-title: 16px;
+            --font-size-subtitle: 12px;
+            --font-size-label: 13px;
+            --font-size-small: 12px;
+            --font-size-badge: 11px;
+            --font-size-stat: 28px;
+            --font-size-qty: 16px;
+            --font-size-stock-badge: 18px;
+            --font-size-header-title: 20px;
+            --font-size-header-sub: 12px;
+        }
+
+        body.font-small {
+            --font-size-base: 12px;
+            --font-size-title: 14px;
+            --font-size-subtitle: 11px;
+            --font-size-label: 12px;
+            --font-size-small: 11px;
+            --font-size-badge: 10px;
+            --font-size-stat: 24px;
+            --font-size-qty: 14px;
+            --font-size-stock-badge: 16px;
+            --font-size-header-title: 18px;
+            --font-size-header-sub: 11px;
+        }
+
+        body.font-medium {
+            --font-size-base: 14px;
+            --font-size-title: 16px;
+            --font-size-subtitle: 12px;
+            --font-size-label: 13px;
+            --font-size-small: 12px;
+            --font-size-badge: 11px;
+            --font-size-stat: 28px;
+            --font-size-qty: 16px;
+            --font-size-stock-badge: 18px;
+            --font-size-header-title: 20px;
+            --font-size-header-sub: 12px;
+        }
+
+        body.font-large {
+            --font-size-base: 18px;
+            --font-size-title: 20px;
+            --font-size-subtitle: 14px;
+            --font-size-label: 16px;
+            --font-size-small: 14px;
+            --font-size-badge: 13px;
+            --font-size-stat: 36px;
+            --font-size-qty: 20px;
+            --font-size-stock-badge: 24px;
+            --font-size-header-title: 24px;
+            --font-size-header-sub: 14px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 10px;
+            padding-bottom: 80px;
+            font-size: var(--font-size-base);
+        }
+
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 18px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-title {
+            font-size: var(--font-size-header-title);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .header-sub {
+            font-size: var(--font-size-header-sub);
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 10px 6px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: var(--font-size-label);
+            color: #666;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            background: #667eea;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-title {
+            font-size: var(--font-size-title);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .card-subtitle {
+            font-size: var(--font-size-subtitle);
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: var(--font-size-label);
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: var(--font-size-base);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 1px rgba(102, 126, 234, 0.25);
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            color: #fff;
+            background: #667eea;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: #667eea;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-sm {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: #f1f3ff;
+            color: #4a4a8a;
+            font-size: 12px;
+        }
+
+        .tag-muted {
+            background: #f2f2f2;
+            color: #777;
+        }
+
+        .list {
+            border-top: 1px solid #f0f0f0;
+            margin-top: 6px;
+        }
+
+        .list-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .list-item-main {
+            flex: 1;
+        }
+
+        .list-title {
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            color: #333;
+        }
+
+        .list-sub {
+            font-size: var(--font-size-subtitle);
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 6px;
+            border-radius: 999px;
+            font-size: var(--font-size-badge);
+            font-weight: 500;
+        }
+
+        .badge-stock {
+            font-size: var(--font-size-stock-badge);
+            font-weight: 600;
+            padding: 6px 12px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .qty-text {
+            font-size: var(--font-size-qty);
+            font-weight: 600;
+            color: #333;
+        }
+
+        .badge-outline {
+            border: 1px solid #ddd;
+            color: #666;
+            background: #fff;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-info {
+            background: #e3f2fd;
+            color: #0c5460;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .stat-card {
+            border-radius: 10px;
+            padding: 10px 10px 12px 10px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .stat-value {
+            margin-top: 4px;
+            font-size: var(--font-size-stat);
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .stat-desc {
+            margin-top: 2px;
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .search-row .form-group {
+            margin-bottom: 0;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 22px 8px;
+            color: #aaa;
+            font-size: var(--font-size-label);
+        }
+
+        .empty-icon {
+            font-size: 30px;
+            margin-bottom: 4px;
+        }
+
+        .alert {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: var(--font-size-label);
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .file-label {
+            display: block;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 8px;
+            background: #6c757d;
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .price-toggle-btn {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px 10px;
+            color: #666;
+            transition: color 0.2s;
+        }
+
+        .price-toggle-btn:hover {
+            color: #667eea;
+        }
+
+        .price-toggle-btn.active {
+            color: #667eea;
+        }
+
+        .font-size-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .font-size-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .font-size-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .list-item-clickable {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .list-item-clickable:hover {
+            background-color: #f8f9fa;
+        }
+
+        .list-item-clickable:active {
+            background-color: #e9ecef;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            font-size: var(--font-size-title);
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .modal-body {
+            font-size: var(--font-size-base);
+        }
+
+        .detail-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-item-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .detail-item-content {
+            color: #666;
+            font-size: var(--font-size-subtitle);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: var(--font-size-header-title);
+            }
+
+            .nav-tab {
+                font-size: var(--font-size-label);
+                padding: 8px 6px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .font-size-btn {
+                padding: 5px 8px;
+                font-size: 12px;
+                min-width: 32px;
+            }
+
+            .modal-content {
+                max-width: 95%;
+                padding: 16px;
+            }
+
+            .modal-title {
+                font-size: var(--font-size-title);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="flex: 1;">
+                    <div class="header-title">路路通轮胎行</div>
+                    <div class="header-sub">本地 JSON 存储 · 支持导入导出 · 适配手机</div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button 
+                        id="font-size-small" 
+                        onclick="setFontSize('small')" 
+                        class="font-size-btn"
+                        title="小字体"
+                    >
+                        A
+                    </button>
+                    <button 
+                        id="font-size-medium" 
+                        onclick="setFontSize('medium')" 
+                        class="font-size-btn active"
+                        title="中字体"
+                    >
+                        A
+                    </button>
+                    <button 
+                        id="font-size-large" 
+                        onclick="setFontSize('large')" 
+                        class="font-size-btn"
+                        title="大字体"
+                    >
+                        A
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('tab-inventory', this)">
+                库存查询
+            </button>
+            <button class="nav-tab" onclick="switchTab('tab-sale', this)">
+                卖出录入
+            </button>
+            <button class="nav-tab" onclick="switchTab('tab-purchase', this)">
+                进货录入
+            </button>
+            <button class="nav-tab" onclick="switchTab('tab-stats', this)">
+                销售统计
+            </button>
+            <button class="nav-tab" onclick="switchTab('tab-data', this)">
+                数据管理
+            </button>
+            <button class="nav-tab" onclick="switchTab('tab-basic', this)">
+                基础信息
+            </button>
+        </div>
+
+        <!-- 基础信息 -->
+        <div id="tab-basic" class="tab-content">
+            <div class="card">
+                <div class="card-title">品牌管理</div>
+                <div class="card-subtitle">录入并维护常用轮胎品牌</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>品牌名称</label>
+                        <input id="input-brand" type="text" placeholder="如：米其林 / 普利司通" />
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addBrand()">添加品牌</button>
+                <div class="list" id="brand-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">轮胎规格维度</div>
+                <div class="card-subtitle">
+                    规格格式示例：215 / 55 / R17，其中宽度 / 扁平比 / 直径
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>新增宽度</label>
+                        <input
+                            id="input-width"
+                            type="number"
+                            inputmode="numeric"
+                            placeholder="如：215"
+                        />
+                    </div>
+                    <div class="form-group" style="flex: 0 0 90px; align-self: flex-end">
+                        <button class="btn btn-secondary" onclick="addWidth()">添加</button>
+                    </div>
+                </div>
+                <div class="tag-list" id="width-list"></div>
+
+                <div style="height: 10px"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>新增扁平比</label>
+                        <input
+                            id="input-ratio"
+                            type="number"
+                            inputmode="numeric"
+                            placeholder="如：55"
+                        />
+                    </div>
+                    <div class="form-group" style="flex: 0 0 90px; align-self: flex-end">
+                        <button class="btn btn-secondary" onclick="addRatio()">添加</button>
+                    </div>
+                </div>
+                <div class="tag-list" id="ratio-list"></div>
+
+                <div style="height: 10px"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>新增直径</label>
+                        <input
+                            id="input-diameter"
+                            type="text"
+                            placeholder="如：R17（不区分大小写）"
+                        />
+                    </div>
+                    <div class="form-group" style="flex: 0 0 90px; align-self: flex-end">
+                        <button class="btn btn-secondary" onclick="addDiameter()">
+                            添加
+                        </button>
+                    </div>
+                </div>
+                <div class="tag-list" id="diameter-list"></div>
+            </div>
+        </div>
+
+        <!-- 进货录入 -->
+        <div id="tab-purchase" class="tab-content">
+            <div class="card">
+                <div class="card-title">进货录入</div>
+                <div class="card-subtitle">选择品牌和规格，录入进货数量</div>
+
+                <div class="form-group">
+                    <label>品牌</label>
+                    <select id="purchase-brand">
+                        <option value="">请选择品牌</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>宽度</label>
+                        <select id="purchase-width">
+                            <option value="">选择宽度</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>扁平比</label>
+                        <select id="purchase-ratio">
+                            <option value="">选择扁平比</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>直径</label>
+                        <select id="purchase-diameter">
+                            <option value="">选择直径</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>数量</label>
+                    <input
+                        id="purchase-quantity"
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        placeholder="请输入进货数量"
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label>进货价格（元/条）</label>
+                    <input
+                        id="purchase-price"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.01"
+                        min="0"
+                        placeholder="请输入进货单价"
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label>存放位置（可选）</label>
+                    <select id="purchase-location">
+                        <option value="" selected>不指定</option>
+                        <option value="楼上">楼上</option>
+                        <option value="楼下">楼下</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>自动生成进货时间</label>
+                    <input
+                        id="purchase-time-preview"
+                        type="text"
+                        readonly
+                        style="background: #f7f7f7; color: #666"
+                    />
+                </div>
+
+                <button class="btn btn-success" onclick="addPurchase()">保存进货</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">最近进货记录</div>
+                <div class="list" id="purchase-list"></div>
+            </div>
+        </div>
+
+        <!-- 卖出录入 -->
+        <div id="tab-sale" class="tab-content">
+            <div class="card">
+                <div class="card-title">卖出录入</div>
+                <div class="card-subtitle">按品牌 + 规格查找库存，并录入卖出数量和单价</div>
+
+                <div class="form-group">
+                    <label>品牌</label>
+                    <select id="sale-brand" onchange="updateSaleFilters()">
+                        <option value="">请选择品牌</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>宽度</label>
+                        <select id="sale-width" onchange="updateSaleSpecs()">
+                            <option value="">全部宽度</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>扁平比</label>
+                        <select id="sale-ratio" onchange="updateSaleSpecs()">
+                            <option value="">全部扁平比</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>直径</label>
+                        <select id="sale-diameter" onchange="updateSaleSpecs()">
+                            <option value="">全部直径</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>规格选择（仅显示有库存）</label>
+                    <select id="sale-spec" onchange="updateSaleCurrentStock()">
+                        <option value="">请选择规格</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>当前库存</label>
+                        <input
+                            id="sale-stock"
+                            type="text"
+                            readonly
+                            style="background: #f7f7f7"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label>卖出数量</label>
+                        <input
+                            id="sale-quantity"
+                            type="number"
+                            inputmode="numeric"
+                            min="1"
+                            placeholder="数量"
+                        />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>单价（元/条）</label>
+                    <input
+                        id="sale-price"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.01"
+                        min="0"
+                        placeholder="请输入单价"
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label>自动填充售卖时间</label>
+                    <input
+                        id="sale-time-preview"
+                        type="text"
+                        readonly
+                        style="background: #f7f7f7; color: #666"
+                    />
+                </div>
+
+                <button class="btn btn-danger" onclick="addSale()">保存卖出</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">最近卖出记录</div>
+                <div class="list" id="sale-list"></div>
+            </div>
+        </div>
+
+        <!-- 库存查询 -->
+        <div id="tab-inventory" class="tab-content active">
+            <div class="card">
+                <div class="card-title">库存总览</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">品牌数量</div>
+                        <div class="stat-value" id="stat-brand-count">0</div>
+                        <div class="stat-desc">已录入品牌总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">规格种类</div>
+                        <div class="stat-value" id="stat-spec-count">0</div>
+                        <div class="stat-desc">包含所有有过进出记录的规格</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">总库存量</div>
+                        <div class="stat-value" id="stat-total-stock">0</div>
+                        <div class="stat-desc">所有规格当前库存合计</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">有库存规格数</div>
+                        <div class="stat-value" id="stat-has-stock-specs">0</div>
+                        <div class="stat-desc">库存 > 0 的规格数量</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div>
+                        <div class="card-title" style="margin-bottom: 0;">库存明细查询</div>
+                        <div class="card-subtitle" style="margin-bottom: 0;">
+                            通过品牌 + 规格维度筛选库存信息（留空表示不限）
+                        </div>
+                    </div>
+                    <button 
+                        id="toggle-price-btn" 
+                        onclick="togglePriceDisplay()" 
+                        class="price-toggle-btn"
+                        title="显示/隐藏进货价格"
+                    >
+                        👁️
+                    </button>
+                </div>
+
+                <div class="search-row">
+                    <div class="form-group">
+                        <label>品牌</label>
+                        <select id="inv-brand">
+                            <option value="">全部品牌</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="search-row">
+                    <div class="form-group">
+                        <label>宽度</label>
+                        <select id="inv-width">
+                            <option value="">全部宽度</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>扁平比</label>
+                        <select id="inv-ratio">
+                            <option value="">全部扁平比</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>直径</label>
+                        <select id="inv-diameter">
+                            <option value="">全部直径</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-bottom: 10px;">
+                    <div class="form-group">
+                        <label>显示方式</label>
+                        <select id="inv-view-mode" onchange="renderInventoryList()">
+                            <option value="detail">按品牌+规格明细</option>
+                            <option value="spec">按规格统计</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>排序方式</label>
+                        <select id="inv-sort-mode" onchange="renderInventoryList()">
+                            <option value="stock-desc">库存降序</option>
+                            <option value="stock-asc">库存升序</option>
+                            <option value="spec-asc">规格升序</option>
+                            <option value="spec-desc">规格降序</option>
+                            <option value="width-asc">宽度升序</option>
+                            <option value="width-desc">宽度降序</option>
+                            <option value="ratio-asc">扁平比升序</option>
+                            <option value="ratio-desc">扁平比降序</option>
+                            <option value="diameter-asc">直径升序</option>
+                            <option value="diameter-desc">直径降序</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="renderInventoryList()">
+                    查询库存
+                </button>
+
+                <div class="list" id="inventory-list"></div>
+            </div>
+        </div>
+
+        <!-- 销售统计 -->
+        <div id="tab-stats" class="tab-content">
+            <div class="card">
+                <div class="card-title">利润统计报表</div>
+                <div class="card-subtitle">
+                    按年、按月、按天查看销售金额、进货成本和利润
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>统计周期</label>
+                        <select id="stat-period" onchange="onPeriodChange()">
+                            <option value="day">按天</option>
+                            <option value="month">按月</option>
+                            <option value="year">按年</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="stat-date-group">
+                        <label>选择日期</label>
+                        <input
+                            id="stat-date"
+                            type="date"
+                            onchange="renderProfitStats()"
+                        />
+                    </div>
+                    <div
+                        class="form-group"
+                        style="flex: 0 0 110px; align-self: flex-end"
+                        id="stat-today-btn-group"
+                    >
+                        <button class="btn btn-secondary" onclick="setTodayStatDate()">
+                            今天
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" style="margin-top: 6px">
+                    <div class="stat-card">
+                        <div class="stat-label">卖出总数量</div>
+                        <div class="stat-value" id="stat-qty">0</div>
+                        <div class="stat-desc">所有规格合计条数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">销售总金额</div>
+                        <div class="stat-value" id="stat-amount">0</div>
+                        <div class="stat-desc">按数量 × 价格累计（元）</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">进货成本</div>
+                        <div class="stat-value" id="stat-cost">0</div>
+                        <div class="stat-desc">按加权平均价格计算（元）</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">利润</div>
+                        <div class="stat-value" id="stat-profit" style="color: #28a745;">0</div>
+                        <div class="stat-desc">销售金额 - 进货成本（元）</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" id="stat-detail-title">规格明细</div>
+                <div class="card-subtitle" id="stat-detail-subtitle">
+                    按【品牌 + 宽度/扁平比/直径】汇总；价格为加权平均单价
+                </div>
+                <div class="list" id="stat-detail-list"></div>
+            </div>
+        </div>
+
+        <!-- 数据管理 -->
+        <div id="tab-data" class="tab-content">
+            <div class="card">
+                <div class="card-title">数据导出（JSON）</div>
+                <div class="card-subtitle">
+                    导出所有品牌、规格维度、进货、卖出与库存数据，方便备份或迁移
+                </div>
+                <button class="btn btn-success" onclick="exportData()">导出为 JSON</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">数据导入（JSON）</div>
+                <div class="card-subtitle">
+                    从之前导出的 JSON 文件中恢复数据（将覆盖当前数据）
+                </div>
+                <label class="file-label" for="import-file">选择 JSON 文件导入</label>
+                <input
+                    id="import-file"
+                    type="file"
+                    accept=".json,application/json"
+                    onchange="importData(event)"
+                />
+            </div>
+
+            <div class="card">
+                <div class="card-title">Excel/文本文件导入初始库存</div>
+                <div class="card-subtitle">
+                    支持Excel(.xlsx)或文本文件(.txt)，格式：品牌\t规格\t数量\t成本价<br>
+                    规格格式示例：235/50R/17 或 215/55/17 或 185/R/14<br>
+                    <span style="color: #c82333;">注意：导入会清空现有库存数据并重新初始化</span>
+                </div>
+                <label class="file-label" for="excel-import-file">选择 Excel 或文本文件导入</label>
+                <input
+                    id="excel-import-file"
+                    type="file"
+                    accept=".xlsx,.xls,.txt,.csv"
+                    onchange="importExcelData(event)"
+                />
+            </div>
+
+            <div class="card">
+                <div class="card-title">清空所有数据</div>
+                <div class="card-subtitle" style="color: #c82333">
+                    此操作不可恢复，请谨慎使用！
+                </div>
+                <button class="btn btn-danger" onclick="clearAllData()">
+                    清空所有数据
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 库存明细模态框 -->
+    <div id="inventory-detail-modal" class="modal-overlay" onclick="closeInventoryDetail(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-detail-title">库存明细</div>
+                <button class="modal-close" onclick="closeInventoryDetail()">×</button>
+            </div>
+            <div class="modal-body" id="modal-detail-body">
+                <!-- 明细内容将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 存储键使用 V2，避免与旧版本冲突
+        const STORAGE_KEY = "tireInventoryDataV2";
+
+        const DEFAULT_WIDTHS = [
+            "120",
+            "125",
+            "130",
+            "135",
+            "140",
+            "145",
+            "150",
+            "155",
+            "160",
+            "165",
+            "170",
+            "175",
+            "180",
+            "185",
+            "190",
+            "195",
+            "200",
+            "205",
+            "210",
+            "215",
+            "220",
+            "225",
+            "230",
+            "235",
+            "240",
+            "245",
+            "250",
+            "255"
+        ];
+
+        const DEFAULT_RATIOS = [
+            "30",
+            "35",
+            "40",
+            "45",
+            "50",
+            "55",
+            "60",
+            "65",
+            "70",
+            "75",
+            "80"
+        ];
+
+        const DEFAULT_DIAMETERS = [
+            "R12",
+            "R13",
+            "R14",
+            "R15",
+            "R16",
+            "R17",
+            "R18",
+            "R19",
+            "R20",
+            "R21",
+            "R22",
+            "R23",
+            "R24",
+            "R25",
+            "R26"
+        ];
+
+        const DEFAULT_BRANDS = [
+            "建大",
+            "正新",
+            "普利司通"
+        ];
+
+        // 数据结构
+        let store = {
+            brands: [],
+            widths: [],
+            ratios: [],
+            diameters: [],
+            purchases: [], // {id, brand, width, ratio, diameter, qty, price, location, dateTime, date}
+            sales: [], // {id, brand, width, ratio, diameter, qty, price, dateTime, date}
+            inventory: {}, // key -> qty
+            purchasePrices: {} // key -> {totalAmount, totalQty, avgPrice} 加权平均价格
+        };
+
+        // 价格显示状态
+        let showPurchasePrice = false;
+
+        function specKey(brand, width, ratio, diameter) {
+            return `${brand}__${width}__${ratio}__${diameter.toUpperCase()}`;
+        }
+
+        function specLabel(width, ratio, diameter) {
+            return `${width} / ${ratio} / ${diameter.toUpperCase()}`;
+        }
+
+        function nowInfo() {
+            const d = new Date();
+            const date = d.toISOString().slice(0, 10); // yyyy-mm-dd
+            const dateTime = d.toLocaleString("zh-CN");
+            return { date, dateTime };
+        }
+
+        function saveStore() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        }
+
+        // 重新计算所有规格的进货价格（加权平均）
+        function recalculatePurchasePrices() {
+            store.purchasePrices = {};
+            store.purchases.forEach(p => {
+                if (p.price && p.price > 0 && p.qty > 0) {
+                    const key = specKey(p.brand, p.width, p.ratio, p.diameter);
+                    if (!store.purchasePrices[key]) {
+                        store.purchasePrices[key] = { totalAmount: 0, totalQty: 0, avgPrice: 0 };
+                    }
+                    store.purchasePrices[key].totalAmount += p.price * p.qty;
+                    store.purchasePrices[key].totalQty += p.qty;
+                    store.purchasePrices[key].avgPrice = store.purchasePrices[key].totalAmount / store.purchasePrices[key].totalQty;
+                }
+            });
+        }
+
+        // 更新某个规格的进货价格（加权平均）
+        function updatePurchasePrice(key, price, qty) {
+            if (!price || price <= 0 || !qty || qty <= 0) return;
+            
+            if (!store.purchasePrices[key]) {
+                store.purchasePrices[key] = { totalAmount: 0, totalQty: 0, avgPrice: 0 };
+            }
+            store.purchasePrices[key].totalAmount += price * qty;
+            store.purchasePrices[key].totalQty += qty;
+            store.purchasePrices[key].avgPrice = store.purchasePrices[key].totalAmount / store.purchasePrices[key].totalQty;
+        }
+
+        function loadStore() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                store.brands = [...DEFAULT_BRANDS];
+                store.widths = [...DEFAULT_WIDTHS];
+                store.ratios = [...DEFAULT_RATIOS];
+                store.diameters = [...DEFAULT_DIAMETERS];
+                store.purchases = [];
+                store.sales = [];
+                store.inventory = {};
+                store.purchasePrices = {};
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                store.brands = parsed.brands && parsed.brands.length
+                    ? parsed.brands
+                    : [...DEFAULT_BRANDS];
+                store.widths = parsed.widths && parsed.widths.length
+                    ? parsed.widths
+                    : [...DEFAULT_WIDTHS];
+                store.ratios = parsed.ratios && parsed.ratios.length
+                    ? parsed.ratios
+                    : [...DEFAULT_RATIOS];
+                store.diameters =
+                    parsed.diameters && parsed.diameters.length
+                        ? parsed.diameters
+                        : [...DEFAULT_DIAMETERS];
+                store.purchases = parsed.purchases || [];
+                store.sales = parsed.sales || [];
+                store.inventory = parsed.inventory || {};
+                store.purchasePrices = parsed.purchasePrices || {};
+                
+                // 如果没有purchasePrices，从purchases中重新计算
+                if (!parsed.purchasePrices && store.purchases.length > 0) {
+                    recalculatePurchasePrices();
+                }
+            } catch (e) {
+                alert("本地数据解析失败，已重置为空数据。");
+                console.error(e);
+                store.brands = [...DEFAULT_BRANDS];
+                store.widths = [...DEFAULT_WIDTHS];
+                store.ratios = [...DEFAULT_RATIOS];
+                store.diameters = [...DEFAULT_DIAMETERS];
+                store.purchases = [];
+                store.sales = [];
+                store.inventory = {};
+                store.purchasePrices = {};
+            }
+        }
+
+        function showAlert(msg, type = "success") {
+            const old = document.querySelector(".alert");
+            if (old) old.remove();
+            const div = document.createElement("div");
+            div.className =
+                "alert " + (type === "success" ? "alert-success" : "alert-error");
+            div.textContent = msg;
+            const container = document.querySelector(".container");
+            container.insertBefore(div, container.firstChild.nextSibling);
+            setTimeout(() => {
+                div.remove();
+            }, 2500);
+        }
+
+        // 字体大小切换
+        function setFontSize(size) {
+            // 移除所有字体大小类
+            document.body.classList.remove('font-small', 'font-medium', 'font-large');
+            
+            // 添加新的字体大小类
+            document.body.classList.add('font-' + size);
+            
+            // 更新按钮状态
+            document.querySelectorAll('.font-size-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('font-size-' + size).classList.add('active');
+            
+            // 保存设置
+            localStorage.setItem('fontSize', size);
+        }
+
+        // 加载字体大小设置
+        function loadFontSize() {
+            const savedSize = localStorage.getItem('fontSize') || 'medium';
+            setFontSize(savedSize);
+        }
+
+        function switchTab(id, btn) {
+            document.querySelectorAll(".tab-content").forEach((el) => {
+                el.classList.remove("active");
+            });
+            document.querySelectorAll(".nav-tab").forEach((el) => {
+                el.classList.remove("active");
+            });
+            document.getElementById(id).classList.add("active");
+            btn.classList.add("active");
+
+            if (id === "tab-purchase") {
+                refreshPurchaseForm();
+            } else if (id === "tab-sale") {
+                refreshSaleForm();
+            } else if (id === "tab-inventory") {
+                refreshInventoryFilters();
+                renderInventoryList();
+            } else if (id === "tab-stats") {
+                // 初始化统计页面
+                const period = document.getElementById("stat-period").value;
+                if (period === "day") {
+                    if (!document.getElementById("stat-date").value) {
+                        setTodayStatDate();
+                    } else {
+                        renderProfitStats();
+                    }
+                } else {
+                    renderProfitStats();
+                }
+            }
+        }
+
+        // 基础信息：品牌
+        function addBrand() {
+            const input = document.getElementById("input-brand");
+            const name = (input.value || "").trim();
+            if (!name) {
+                alert("请输入品牌名称");
+                return;
+            }
+            if (store.brands.includes(name)) {
+                alert("该品牌已存在");
+                return;
+            }
+            store.brands.push(name);
+            store.brands.sort();
+            saveStore();
+            input.value = "";
+            renderBrandList();
+            refreshAllBrandSelects();
+            showAlert("品牌添加成功");
+        }
+
+        function deleteBrand(name) {
+            if (
+                !confirm(
+                    `确定删除品牌「${name}」吗？与之相关的库存、进货和卖出记录也会受影响！`
+                )
+            ) {
+                return;
+            }
+            store.brands = store.brands.filter((b) => b !== name);
+
+            const inv = {};
+            Object.keys(store.inventory).forEach((k) => {
+                if (!k.startsWith(name + "__")) {
+                    inv[k] = store.inventory[k];
+                }
+            });
+            store.inventory = inv;
+
+            store.purchases = store.purchases.filter((p) => p.brand !== name);
+            store.sales = store.sales.filter((s) => s.brand !== name);
+
+            saveStore();
+            renderBrandList();
+            refreshAllBrandSelects();
+            updateInventorySummary();
+            renderInventoryList();
+            renderDailyStats();
+            showAlert("品牌删除成功");
+        }
+
+        function renderBrandList() {
+            const list = document.getElementById("brand-list");
+            if (!store.brands.length) {
+                list.innerHTML =
+                    '<div class="empty"><div class="empty-icon">📦</div>暂无品牌，请先添加</div>';
+                return;
+            }
+            list.innerHTML = store.brands
+                .map(
+                    (b) => `
+                <div class="list-item">
+                    <div class="list-item-main">
+                        <div class="list-title">${b}</div>
+                    </div>
+                    <button class="btn btn-danger btn-sm" onclick="deleteBrand('${b}')">
+                        删除
+                    </button>
+                </div>
+            `
+                )
+                .join("");
+        }
+
+        // 基础信息：维度
+        function addWidth() {
+            const input = document.getElementById("input-width");
+            const v = (input.value || "").trim();
+            if (!v) {
+                alert("请输入宽度数值");
+                return;
+            }
+            if (store.widths.includes(v)) {
+                alert("该宽度已存在");
+                return;
+            }
+            store.widths.push(v);
+            store.widths.sort((a, b) => Number(a) - Number(b));
+            saveStore();
+            input.value = "";
+            renderWidthList();
+            refreshAllDimensionSelects();
+            showAlert("宽度添加成功");
+        }
+
+        function deleteWidth(v) {
+            if (
+                !confirm(
+                    `确定删除宽度「${v}」吗？现有记录不会删除，但之后不能再选择该宽度。`
+                )
+            ) {
+                return;
+            }
+            store.widths = store.widths.filter((x) => x !== v);
+            saveStore();
+            renderWidthList();
+            refreshAllDimensionSelects();
+            showAlert("宽度删除成功");
+        }
+
+        function renderWidthList() {
+            const wrap = document.getElementById("width-list");
+            if (!store.widths.length) {
+                wrap.innerHTML =
+                    '<span class="tag tag-muted">暂无宽度，添加后可在进货/卖出中选择</span>';
+                return;
+            }
+            wrap.innerHTML = store.widths
+                .map(
+                    (w) => `
+                <span class="tag">
+                    ${w}
+                    <span
+                        style="margin-left:4px;cursor:pointer"
+                        onclick="deleteWidth('${w}')"
+                        >✕</span
+                    >
+                </span>
+            `
+                )
+                .join("");
+        }
+
+        function addRatio() {
+            const input = document.getElementById("input-ratio");
+            const v = (input.value || "").trim();
+            if (!v) {
+                alert("请输入扁平比数值");
+                return;
+            }
+            if (store.ratios.includes(v)) {
+                alert("该扁平比已存在");
+                return;
+            }
+            store.ratios.push(v);
+            store.ratios.sort((a, b) => Number(a) - Number(b));
+            saveStore();
+            input.value = "";
+            renderRatioList();
+            refreshAllDimensionSelects();
+            showAlert("扁平比添加成功");
+        }
+
+        function deleteRatio(v) {
+            if (
+                !confirm(
+                    `确定删除扁平比「${v}」吗？现有记录不会删除，但之后不能再选择该扁平比。`
+                )
+            ) {
+                return;
+            }
+            store.ratios = store.ratios.filter((x) => x !== v);
+            saveStore();
+            renderRatioList();
+            refreshAllDimensionSelects();
+            showAlert("扁平比删除成功");
+        }
+
+        function renderRatioList() {
+            const wrap = document.getElementById("ratio-list");
+            if (!store.ratios.length) {
+                wrap.innerHTML =
+                    '<span class="tag tag-muted">暂无扁平比，添加后可在进货/卖出中选择</span>';
+                return;
+            }
+            wrap.innerHTML = store.ratios
+                .map(
+                    (r) => `
+                <span class="tag">
+                    ${r}
+                    <span
+                        style="margin-left:4px;cursor:pointer"
+                        onclick="deleteRatio('${r}')"
+                        >✕</span
+                    >
+                </span>
+            `
+                )
+                .join("");
+        }
+
+        function addDiameter() {
+            const input = document.getElementById("input-diameter");
+            let v = (input.value || "").trim();
+            if (!v) {
+                alert("请输入直径，如 R17");
+                return;
+            }
+            v = v.toUpperCase();
+            if (!v.startsWith("R")) {
+                v = "R" + v;
+            }
+            if (store.diameters.includes(v)) {
+                alert("该直径已存在");
+                return;
+            }
+            store.diameters.push(v);
+            store.diameters.sort((a, b) => {
+                const na = Number(a.replace(/[^0-9]/g, "") || "0");
+                const nb = Number(b.replace(/[^0-9]/g, "") || "0");
+                return na - nb;
+            });
+            saveStore();
+            input.value = "";
+            renderDiameterList();
+            refreshAllDimensionSelects();
+            showAlert("直径添加成功");
+        }
+
+        function deleteDiameter(v) {
+            if (
+                !confirm(
+                    `确定删除直径「${v}」吗？现有记录不会删除，但之后不能再选择该直径。`
+                )
+            ) {
+                return;
+            }
+            store.diameters = store.diameters.filter((x) => x !== v);
+            saveStore();
+            renderDiameterList();
+            refreshAllDimensionSelects();
+            showAlert("直径删除成功");
+        }
+
+        function renderDiameterList() {
+            const wrap = document.getElementById("diameter-list");
+            if (!store.diameters.length) {
+                wrap.innerHTML =
+                    '<span class="tag tag-muted">暂无直径，添加后可在进货/卖出中选择</span>';
+                return;
+            }
+            wrap.innerHTML = store.diameters
+                .map(
+                    (d) => `
+                <span class="tag">
+                    ${d}
+                    <span
+                        style="margin-left:4px;cursor:pointer"
+                        onclick="deleteDiameter('${d}')"
+                        >✕</span
+                    >
+                </span>
+            `
+                )
+                .join("");
+        }
+
+        function refreshAllBrandSelects() {
+            const brandOptions =
+                '<option value="">请选择品牌</option>' +
+                store.brands.map((b) => `<option value="${b}">${b}</option>`).join("");
+            const brandOptionsAll =
+                '<option value="">全部品牌</option>' +
+                store.brands.map((b) => `<option value="${b}">${b}</option>`).join("");
+
+            const purchaseBrand = document.getElementById("purchase-brand");
+            const saleBrand = document.getElementById("sale-brand");
+            const invBrand = document.getElementById("inv-brand");
+
+            if (purchaseBrand) purchaseBrand.innerHTML = brandOptions;
+            if (saleBrand) saleBrand.innerHTML = brandOptions;
+            if (invBrand) invBrand.innerHTML = brandOptionsAll;
+        }
+
+        function refreshAllDimensionSelects() {
+            // 进货
+            const pWidth = document.getElementById("purchase-width");
+            const pRatio = document.getElementById("purchase-ratio");
+            const pDia = document.getElementById("purchase-diameter");
+            if (pWidth) {
+                pWidth.innerHTML =
+                    '<option value="">选择宽度</option>' +
+                    store.widths.map((w) => `<option value="${w}">${w}</option>`).join("");
+            }
+            if (pRatio) {
+                pRatio.innerHTML =
+                    '<option value="">选择扁平比</option>' +
+                    store.ratios.map((r) => `<option value="${r}">${r}</option>`).join("");
+            }
+            if (pDia) {
+                pDia.innerHTML =
+                    '<option value="">选择直径</option>' +
+                    store.diameters
+                        .map((d) => `<option value="${d}">${d}</option>`)
+                        .join("");
+            }
+
+            // 卖出筛选
+            const sWidth = document.getElementById("sale-width");
+            const sRatio = document.getElementById("sale-ratio");
+            const sDia = document.getElementById("sale-diameter");
+            if (sWidth) {
+                sWidth.innerHTML =
+                    '<option value="">全部宽度</option>' +
+                    store.widths.map((w) => `<option value="${w}">${w}</option>`).join("");
+            }
+            if (sRatio) {
+                sRatio.innerHTML =
+                    '<option value="">全部扁平比</option>' +
+                    store.ratios.map((r) => `<option value="${r}">${r}</option>`).join("");
+            }
+            if (sDia) {
+                sDia.innerHTML =
+                    '<option value="">全部直径</option>' +
+                    store.diameters
+                        .map((d) => `<option value="${d}">${d}</option>`)
+                        .join("");
+            }
+
+            // 库存查询
+            const iWidth = document.getElementById("inv-width");
+            const iRatio = document.getElementById("inv-ratio");
+            const iDia = document.getElementById("inv-diameter");
+            if (iWidth) {
+                iWidth.innerHTML =
+                    '<option value="">全部宽度</option>' +
+                    store.widths.map((w) => `<option value="${w}">${w}</option>`).join("");
+            }
+            if (iRatio) {
+                iRatio.innerHTML =
+                    '<option value="">全部扁平比</option>' +
+                    store.ratios.map((r) => `<option value="${r}">${r}</option>`).join("");
+            }
+            if (iDia) {
+                iDia.innerHTML =
+                    '<option value="">全部直径</option>' +
+                    store.diameters
+                        .map((d) => `<option value="${d}">${d}</option>`)
+                        .join("");
+            }
+        }
+
+        // 进货
+        function refreshPurchaseForm() {
+            const timeInput = document.getElementById("purchase-time-preview");
+            if (timeInput) {
+                timeInput.value = nowInfo().dateTime;
+            }
+            const locationInput = document.getElementById("purchase-location");
+            if (locationInput) {
+                locationInput.value = "";
+            }
+        }
+
+        function addPurchase() {
+            const brand = document.getElementById("purchase-brand").value;
+            const width = document.getElementById("purchase-width").value;
+            const ratio = document.getElementById("purchase-ratio").value;
+            const dia = document.getElementById("purchase-diameter").value;
+            const qtyRaw = document.getElementById("purchase-quantity").value;
+            const priceRaw = document.getElementById("purchase-price").value;
+            const location = document.getElementById("purchase-location").value || "";
+            const qty = Number(qtyRaw);
+            const price = priceRaw ? Number(priceRaw) : 0;
+
+            if (!brand) {
+                alert("请选择品牌");
+                return;
+            }
+            if (!width || !ratio || !dia) {
+                alert("请选择完整的规格（宽度、扁平比、直径）");
+                return;
+            }
+            if (!qty || qty <= 0) {
+                alert("请输入有效的进货数量");
+                return;
+            }
+            if (price < 0) {
+                alert("进货价格不能为负数");
+                return;
+            }
+
+            const { date, dateTime } = nowInfo();
+            const key = specKey(brand, width, ratio, dia);
+
+            store.purchases.push({
+                id: Date.now() + Math.random(),
+                brand,
+                width,
+                ratio,
+                diameter: dia.toUpperCase(),
+                qty,
+                price: price || 0,
+                location: location,
+                date,
+                dateTime
+            });
+
+            store.inventory[key] = (store.inventory[key] || 0) + qty;
+            
+            // 更新进货价格（加权平均）
+            if (price > 0) {
+                updatePurchasePrice(key, price, qty);
+            }
+            
+            saveStore();
+
+            document.getElementById("purchase-quantity").value = "";
+            document.getElementById("purchase-price").value = "";
+            refreshPurchaseForm();
+
+            renderPurchaseList();
+            updateInventorySummary();
+            renderInventoryList();
+            refreshSaleForm();
+            renderDailyStats();
+
+            showAlert("进货记录已保存");
+        }
+
+        function renderPurchaseList() {
+            const list = document.getElementById("purchase-list");
+            if (!store.purchases.length) {
+                list.innerHTML =
+                    '<div class="empty"><div class="empty-icon">📥</div>暂无进货记录</div>';
+                return;
+            }
+            const items = [...store.purchases].sort((a, b) => b.id - a.id).slice(0, 50);
+            list.innerHTML = items
+                .map((p) => {
+                    const spec = specLabel(p.width, p.ratio, p.diameter);
+                    const priceInfo = p.price && p.price > 0 
+                        ? `，单价：${p.price.toFixed(2)} 元` 
+                        : '';
+                    const locationInfo = p.location 
+                        ? `，位置：${p.location}` 
+                        : '';
+                    return `
+                <div class="list-item">
+                    <div class="list-item-main">
+                        <div class="list-title">${p.brand} · ${spec}</div>
+                        <div class="list-sub">
+                            数量：<span class="qty-text">${p.qty}</span> 条${priceInfo}${locationInfo}
+                            <span class="badge badge-info" style="margin-left:6px">${
+                                p.dateTime
+                            }</span>
+                        </div>
+                    </div>
+                    <span class="badge badge-success">+${p.qty}</span>
+                </div>
+            `;
+                })
+                .join("");
+        }
+
+        // 卖出
+        function refreshSaleForm() {
+            const timeInput = document.getElementById("sale-time-preview");
+            if (timeInput) {
+                timeInput.value = nowInfo().dateTime;
+            }
+            updateSaleFilters();
+        }
+
+        function updateSaleFilters() {
+            const brand = document.getElementById("sale-brand").value;
+            const widthSel = document.getElementById("sale-width");
+            const ratioSel = document.getElementById("sale-ratio");
+            const diaSel = document.getElementById("sale-diameter");
+
+            if (!brand) {
+                widthSel.value = "";
+                ratioSel.value = "";
+                diaSel.value = "";
+                document.getElementById("sale-spec").innerHTML =
+                    '<option value="">请选择规格</option>';
+                document.getElementById("sale-stock").value = "";
+                return;
+            }
+
+            updateSaleSpecs();
+        }
+
+        function updateSaleSpecs() {
+            const brand = document.getElementById("sale-brand").value;
+            const width = document.getElementById("sale-width").value;
+            const ratio = document.getElementById("sale-ratio").value;
+            const dia = document.getElementById("sale-diameter").value;
+            const specSel = document.getElementById("sale-spec");
+
+            specSel.innerHTML = '<option value="">请选择规格</option>';
+
+            if (!brand) {
+                document.getElementById("sale-stock").value = "";
+                return;
+            }
+
+            const specKeys = Object.keys(store.inventory);
+            const options = [];
+            specKeys.forEach((k) => {
+                const [b, w, r, d] = k.split("__");
+                if (b !== brand) return;
+                const stock = store.inventory[k] || 0;
+
+                if (stock <= 0) return;
+
+                if (width && w !== width) return;
+                if (ratio && r !== ratio) return;
+                if (dia && d !== dia.toUpperCase()) return;
+
+                const label = specLabel(w, r, d);
+                options.push(
+                    `<option value="${k}">${label}（库存：${stock}）</option>`
+                );
+            });
+
+            if (!options.length) {
+                specSel.innerHTML =
+                    '<option value="">该条件下暂无有库存的规格</option>';
+                document.getElementById("sale-stock").value = "";
+                return;
+            }
+
+            specSel.innerHTML =
+                '<option value="">请选择规格</option>' + options.join("");
+            document.getElementById("sale-stock").value = "";
+        }
+
+        function updateSaleCurrentStock() {
+            const key = document.getElementById("sale-spec").value;
+
+            if (!key) {
+                document.getElementById("sale-stock").value = "";
+                return;
+            }
+            const stock = store.inventory[key] || 0;
+            document.getElementById("sale-stock").value = stock;
+        }
+
+        function addSale() {
+            const brand = document.getElementById("sale-brand").value;
+            const key = document.getElementById("sale-spec").value;
+            const qtyRaw = document.getElementById("sale-quantity").value;
+            const priceRaw = document.getElementById("sale-price").value;
+            const qty = Number(qtyRaw);
+            const price = Number(priceRaw);
+
+            if (!brand) {
+                alert("请选择品牌");
+                return;
+            }
+            if (!key) {
+                alert("请选择要卖出的规格");
+                return;
+            }
+            if (!qty || qty <= 0) {
+                alert("请输入有效的卖出数量");
+                return;
+            }
+            if (!price || price < 0) {
+                alert("请输入有效的单价");
+                return;
+            }
+
+            const current = store.inventory[key] || 0;
+            if (qty > current) {
+                alert(`库存不足，当前库存为 ${current} 条`);
+                return;
+            }
+
+            const [b, w, r, d] = key.split("__");
+            const { date, dateTime } = nowInfo();
+
+            store.sales.push({
+                id: Date.now() + Math.random(),
+                brand: b,
+                width: w,
+                ratio: r,
+                diameter: d,
+                qty,
+                price,
+                date,
+                dateTime
+            });
+
+            store.inventory[key] = current - qty;
+            saveStore();
+
+            document.getElementById("sale-quantity").value = "";
+            document.getElementById("sale-price").value = "";
+            refreshSaleForm();
+
+            renderSaleList();
+            updateInventorySummary();
+            renderInventoryList();
+            renderDailyStats();
+
+            showAlert("卖出记录已保存");
+        }
+
+        function renderSaleList() {
+            const list = document.getElementById("sale-list");
+            if (!store.sales.length) {
+                list.innerHTML =
+                    '<div class="empty"><div class="empty-icon">📤</div>暂无卖出记录</div>';
+                return;
+            }
+            const items = [...store.sales].sort((a, b) => b.id - a.id).slice(0, 50);
+            list.innerHTML = items
+                .map((s) => {
+                    const spec = specLabel(s.width, s.ratio, s.diameter);
+                    const amount = (s.qty * s.price).toFixed(2);
+                    return `
+                <div class="list-item">
+                    <div class="list-item-main">
+                        <div class="list-title">${s.brand} · ${spec}</div>
+                        <div class="list-sub">
+                            数量：<span class="qty-text">${s.qty}</span> 条，单价：${s.price} 元，总额：${amount} 元
+                            <span class="badge badge-info" style="margin-left:6px">${
+                                s.dateTime
+                            }</span>
+                        </div>
+                    </div>
+                    <span class="badge badge-danger">-${s.qty}</span>
+                </div>
+            `;
+                })
+                .join("");
+        }
+
+        // 库存查询
+        function refreshInventoryFilters() {
+            refreshAllBrandSelects();
+            refreshAllDimensionSelects();
+            updateInventorySummary();
+        }
+
+        function updateInventorySummary() {
+            const brandCount = store.brands.length;
+            const keys = Object.keys(store.inventory);
+            const specCount = keys.length;
+            let totalStock = 0;
+            let hasStockSpecs = 0;
+            keys.forEach((k) => {
+                const v = store.inventory[k] || 0;
+                totalStock += v;
+                if (v > 0) hasStockSpecs++;
+            });
+
+            document.getElementById("stat-brand-count").textContent = brandCount;
+            document.getElementById("stat-spec-count").textContent = specCount;
+            document.getElementById("stat-total-stock").textContent = totalStock;
+            document.getElementById("stat-has-stock-specs").textContent =
+                hasStockSpecs;
+        }
+
+        // 获取规格的存放位置（从最新的进货记录中获取）
+        function getLocationForSpec(key) {
+            const [b, w, r, d] = key.split("__");
+            // 查找该规格的所有进货记录，按时间倒序
+            const purchases = store.purchases
+                .filter(p => {
+                    const pKey = specKey(p.brand, p.width, p.ratio, p.diameter);
+                    return pKey === key;
+                })
+                .sort((a, b) => b.id - a.id);
+            
+            // 返回最新的有存放位置的进货记录的存放位置
+            for (let p of purchases) {
+                if (p.location && p.location.trim()) {
+                    return p.location;
+                }
+            }
+            return "";
+        }
+
+        // 显示库存明细
+        function showInventoryDetail(key, brand, width, ratio, diameter) {
+            const modal = document.getElementById("inventory-detail-modal");
+            const titleEl = document.getElementById("modal-detail-title");
+            const bodyEl = document.getElementById("modal-detail-body");
+            
+            const spec = specLabel(width, ratio, diameter);
+            
+            // 计算当前库存
+            let currentStock = 0;
+            if (key) {
+                // 按品牌+规格明细模式
+                currentStock = store.inventory[key] || 0;
+            } else {
+                // 按规格统计模式，计算所有品牌的库存总和
+                Object.keys(store.inventory).forEach(k => {
+                    const [b, w, r, d] = k.split("__");
+                    if (w === width && r === ratio && d.toUpperCase() === diameter.toUpperCase()) {
+                        currentStock += store.inventory[k] || 0;
+                    }
+                });
+            }
+            
+            // 设置标题
+            if (brand) {
+                titleEl.textContent = `${brand} · ${spec} - 库存明细`;
+            } else {
+                titleEl.textContent = `${spec} - 库存明细（所有品牌）`;
+            }
+            
+            // 查找相关的进货记录
+            const purchases = store.purchases
+                .filter(p => {
+                    if (key) {
+                        // 按品牌+规格明细模式
+                        const pKey = specKey(p.brand, p.width, p.ratio, p.diameter);
+                        return pKey === key;
+                    } else {
+                        // 按规格统计模式，匹配所有品牌
+                        return p.width === width && p.ratio === ratio && p.diameter.toUpperCase() === diameter.toUpperCase();
+                    }
+                })
+                .sort((a, b) => b.id - a.id);
+            
+            // 查找相关的卖出记录
+            const sales = store.sales
+                .filter(s => {
+                    if (key) {
+                        // 按品牌+规格明细模式
+                        const sKey = specKey(s.brand, s.width, s.ratio, s.diameter);
+                        return sKey === key;
+                    } else {
+                        // 按规格统计模式，匹配所有品牌
+                        return s.width === width && s.ratio === ratio && s.diameter.toUpperCase() === diameter.toUpperCase();
+                    }
+                })
+                .sort((a, b) => b.id - a.id);
+            
+            // 构建明细内容
+            let html = `
+                <div class="detail-item">
+                    <div class="detail-item-title">当前库存</div>
+                    <div class="detail-item-content">
+                        <span class="qty-text" style="font-size: var(--font-size-qty);">${currentStock}</span> 条
+                    </div>
+                </div>
+            `;
+            
+            if (purchases.length > 0) {
+                html += `
+                    <div class="detail-item">
+                        <div class="detail-item-title">进货记录（共 ${purchases.length} 条）</div>
+                        <div class="detail-item-content">
+                `;
+                
+                purchases.forEach((p, index) => {
+                    const priceInfo = p.price && p.price > 0 ? `，单价：${p.price.toFixed(2)} 元` : '';
+                    const locationInfo = p.location ? `，存放位置：${p.location}` : '，存放位置：不指定';
+                    html += `
+                        <div style="padding: 8px 0; border-bottom: 1px solid #f0f0f0;">
+                            <div style="font-weight: 500; margin-bottom: 4px;">
+                                ${brand ? '' : p.brand + ' · '}数量：<span class="qty-text">${p.qty}</span> 条${priceInfo}${locationInfo}
+                            </div>
+                            <div style="font-size: var(--font-size-small); color: #999;">
+                                进货时间：${p.dateTime}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (sales.length > 0) {
+                html += `
+                    <div class="detail-item">
+                        <div class="detail-item-title">卖出记录（共 ${sales.length} 条）</div>
+                        <div class="detail-item-content">
+                `;
+                
+                sales.forEach((s, index) => {
+                    const amount = (s.qty * s.price).toFixed(2);
+                    html += `
+                        <div style="padding: 8px 0; border-bottom: 1px solid #f0f0f0;">
+                            <div style="font-weight: 500; margin-bottom: 4px;">
+                                ${brand ? '' : s.brand + ' · '}数量：<span class="qty-text">${s.qty}</span> 条，单价：${s.price} 元，总额：${amount} 元
+                            </div>
+                            <div style="font-size: var(--font-size-small); color: #999;">
+                                卖出时间：${s.dateTime}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (purchases.length === 0 && sales.length === 0) {
+                html += `
+                    <div class="detail-item">
+                        <div class="detail-item-content" style="text-align: center; color: #999; padding: 20px;">
+                            暂无进货和卖出记录
+                        </div>
+                    </div>
+                `;
+            }
+            
+            bodyEl.innerHTML = html;
+            modal.classList.add("show");
+        }
+
+        // 关闭库存明细模态框
+        function closeInventoryDetail(event) {
+            if (event && event.target !== event.currentTarget) {
+                return;
+            }
+            const modal = document.getElementById("inventory-detail-modal");
+            modal.classList.remove("show");
+        }
+
+        function renderInventoryList() {
+            const brand = document.getElementById("inv-brand").value;
+            const width = document.getElementById("inv-width").value;
+            const ratio = document.getElementById("inv-ratio").value;
+            const dia = document.getElementById("inv-diameter").value;
+            const viewMode = document.getElementById("inv-view-mode")?.value || "detail";
+            const sortMode = document.getElementById("inv-sort-mode")?.value || "stock-desc";
+            const list = document.getElementById("inventory-list");
+
+            const rows = [];
+            Object.keys(store.inventory).forEach((k) => {
+                const stock = store.inventory[k] || 0;
+                const [b, w, r, d] = k.split("__");
+                if (brand && b !== brand) return;
+                if (width && w !== width) return;
+                if (ratio && r !== ratio) return;
+                if (dia && d !== dia.toUpperCase()) return;
+                rows.push({ k, stock, b, w, r, d });
+            });
+
+            if (!rows.length) {
+                list.innerHTML =
+                    '<div class="empty"><div class="empty-icon">📊</div>当前条件下暂无库存记录</div>';
+                return;
+            }
+
+            let displayRows = [];
+
+            if (viewMode === "spec") {
+                // 按规格统计
+                const specMap = {};
+                rows.forEach((row) => {
+                    const specKey = `${row.w}__${row.r}__${row.d}`;
+                    if (!specMap[specKey]) {
+                        specMap[specKey] = {
+                            w: row.w,
+                            r: row.r,
+                            d: row.d,
+                            totalStock: 0,
+                            brands: [],
+                            priceInfo: null
+                        };
+                    }
+                    specMap[specKey].totalStock += row.stock;
+                    if (row.stock > 0) {
+                        specMap[specKey].brands.push({
+                            brand: row.b,
+                            stock: row.stock
+                        });
+                    }
+                    // 计算加权平均价格
+                    const priceInfo = store.purchasePrices[row.k];
+                    if (priceInfo && priceInfo.avgPrice > 0) {
+                        if (!specMap[specKey].priceInfo) {
+                            specMap[specKey].priceInfo = { totalAmount: 0, totalQty: 0, avgPrice: 0 };
+                        }
+                        specMap[specKey].priceInfo.totalAmount += priceInfo.avgPrice * row.stock;
+                        specMap[specKey].priceInfo.totalQty += row.stock;
+                        specMap[specKey].priceInfo.avgPrice = specMap[specKey].priceInfo.totalAmount / specMap[specKey].priceInfo.totalQty;
+                    }
+                    // 收集存放位置信息
+                    const location = getLocationForSpec(row.k);
+                    if (location && !specMap[specKey].locations) {
+                        specMap[specKey].locations = new Set();
+                    }
+                    if (location) {
+                        specMap[specKey].locations.add(location);
+                    }
+                });
+
+                displayRows = Object.values(specMap).map(item => ({
+                    type: "spec",
+                    w: item.w,
+                    r: item.r,
+                    d: item.d,
+                    stock: item.totalStock,
+                    brands: item.brands,
+                    priceInfo: item.priceInfo,
+                    locations: item.locations ? Array.from(item.locations) : []
+                }));
+            } else {
+                // 按品牌+规格明细
+                displayRows = rows.map(row => ({
+                    type: "detail",
+                    k: row.k,
+                    stock: row.stock,
+                    b: row.b,
+                    w: row.w,
+                    r: row.r,
+                    d: row.d
+                }));
+            }
+
+            // 排序
+            displayRows.sort((a, b) => {
+                if (sortMode === "stock-desc") {
+                    return b.stock - a.stock;
+                } else if (sortMode === "stock-asc") {
+                    return a.stock - b.stock;
+                } else if (sortMode === "width-asc") {
+                    const widthA = Number(a.w) || 0;
+                    const widthB = Number(b.w) || 0;
+                    if (widthA !== widthB) return widthA - widthB;
+                    // 宽度相同，按扁平比排序
+                    const ratioA = Number(a.r) || 0;
+                    const ratioB = Number(b.r) || 0;
+                    if (ratioA !== ratioB) return ratioA - ratioB;
+                    // 扁平比相同，按直径排序
+                    const diaA = Number(a.d.replace(/[^0-9]/g, "")) || 0;
+                    const diaB = Number(b.d.replace(/[^0-9]/g, "")) || 0;
+                    return diaA - diaB;
+                } else if (sortMode === "width-desc") {
+                    const widthA = Number(a.w) || 0;
+                    const widthB = Number(b.w) || 0;
+                    if (widthA !== widthB) return widthB - widthA;
+                    // 宽度相同，按扁平比排序
+                    const ratioA = Number(a.r) || 0;
+                    const ratioB = Number(b.r) || 0;
+                    if (ratioA !== ratioB) return ratioB - ratioA;
+                    // 扁平比相同，按直径排序
+                    const diaA = Number(a.d.replace(/[^0-9]/g, "")) || 0;
+                    const diaB = Number(b.d.replace(/[^0-9]/g, "")) || 0;
+                    return diaB - diaA;
+                } else if (sortMode === "ratio-asc") {
+                    const ratioA = Number(a.r) || 0;
+                    const ratioB = Number(b.r) || 0;
+                    if (ratioA !== ratioB) return ratioA - ratioB;
+                    // 扁平比相同，按宽度排序
+                    const widthA = Number(a.w) || 0;
+                    const widthB = Number(b.w) || 0;
+                    if (widthA !== widthB) return widthA - widthB;
+                    // 宽度相同，按直径排序
+                    const diaA = Number(a.d.replace(/[^0-9]/g, "")) || 0;
+                    const diaB = Number(b.d.replace(/[^0-9]/g, "")) || 0;
+                    return diaA - diaB;
+                } else if (sortMode === "ratio-desc") {
+                    const ratioA = Number(a.r) || 0;
+                    const ratioB = Number(b.r) || 0;
+                    if (ratioA !== ratioB) return ratioB - ratioA;
+                    // 扁平比相同，按宽度排序
+                    const widthA = Number(a.w) || 0;
+                    const widthB = Number(b.w) || 0;
+                    if (widthA !== widthB) return widthB - widthA;
+                    // 宽度相同，按直径排序
+                    const diaA = Number(a.d.replace(/[^0-9]/g, "")) || 0;
+                    const diaB = Number(b.d.replace(/[^0-9]/g, "")) || 0;
+                    return diaB - diaA;
+                } else if (sortMode === "diameter-asc") {
+                    const diaA = Number(a.d.replace(/[^0-9]/g, "")) || 0;
+                    const diaB = Number(b.d.replace(/[^0-9]/g, "")) || 0;
+                    if (diaA !== diaB) return diaA - diaB;
+                    // 直径相同，按宽度排序
+                    const widthA = Number(a.w) || 0;
+                    const widthB = Number(b.w) || 0;
+                    if (widthA !== widthB) return widthA - widthB;
+                    // 宽度相同，按扁平比排序
+                    const ratioA = Number(a.r) || 0;
+                    const ratioB = Number(b.r) || 0;
+                    return ratioA - ratioB;
+                } else if (sortMode === "diameter-desc") {
+                    const diaA = Number(a.d.replace(/[^0-9]/g, "")) || 0;
+                    const diaB = Number(b.d.replace(/[^0-9]/g, "")) || 0;
+                    if (diaA !== diaB) return diaB - diaA;
+                    // 直径相同，按宽度排序
+                    const widthA = Number(a.w) || 0;
+                    const widthB = Number(b.w) || 0;
+                    if (widthA !== widthB) return widthB - widthA;
+                    // 宽度相同，按扁平比排序
+                    const ratioA = Number(a.r) || 0;
+                    const ratioB = Number(b.r) || 0;
+                    return ratioB - ratioA;
+                } else {
+                    // 规格名称排序
+                    const sa = specLabel(a.w, a.r, a.d);
+                    const sb = specLabel(b.w, b.r, b.d);
+                    if (sortMode === "spec-asc") {
+                        return sa.localeCompare(sb, "zh-CN");
+                    } else {
+                        return sb.localeCompare(sa, "zh-CN");
+                    }
+                }
+            });
+
+            list.innerHTML = displayRows
+                .map((row) => {
+                    const spec = specLabel(row.w, row.r, row.d);
+                    const cls = row.stock > 0 ? "badge-success" : "badge-outline";
+                    
+                    if (row.type === "spec") {
+                        // 按规格统计显示
+                        const brandsText = row.brands.length > 0 
+                            ? row.brands.map(b => `${b.brand}(${b.stock})`).join("、")
+                            : "无库存";
+                        const priceText = showPurchasePrice && row.priceInfo && row.priceInfo.avgPrice > 0
+                            ? `，平均进货价：${row.priceInfo.avgPrice.toFixed(2)} 元/条`
+                            : '';
+                        const locationText = row.locations && row.locations.length > 0
+                            ? `，存放位置：${row.locations.join("、")}`
+                            : '';
+                        // 按规格统计模式，传递null作为key，通过width/ratio/diameter查找
+                        return `
+                    <div class="list-item list-item-clickable" onclick="showInventoryDetail(null, null, '${row.w}', '${row.r}', '${row.d}')">
+                        <div class="list-item-main">
+                            <div class="list-title">${spec}</div>
+                            <div class="list-sub">
+                                总库存：<span class="qty-text">${row.stock}</span> 条，涉及品牌：${brandsText}${locationText}${priceText}
+                            </div>
+                        </div>
+                        <span class="badge badge-stock ${cls}">${row.stock}</span>
+                    </div>
+                `;
+                    } else {
+                        // 按品牌+规格明细显示
+                        const priceInfo = store.purchasePrices[row.k];
+                        const priceText = showPurchasePrice && priceInfo && priceInfo.avgPrice > 0
+                            ? `，进货价：${priceInfo.avgPrice.toFixed(2)} 元/条`
+                            : '';
+                        const location = getLocationForSpec(row.k);
+                        const locationText = location
+                            ? `，存放位置：${location}`
+                            : '';
+                        return `
+                    <div class="list-item list-item-clickable" onclick="showInventoryDetail('${row.k}', '${row.b}', '${row.w}', '${row.r}', '${row.d}')">
+                        <div class="list-item-main">
+                            <div class="list-title">${row.b} · ${spec}</div>
+                            <div class="list-sub">规格：${spec}${locationText}${priceText}</div>
+                        </div>
+                        <span class="badge badge-stock ${cls}">${row.stock}</span>
+                    </div>
+                `;
+                    }
+                })
+                .join("");
+        }
+
+        // 切换价格显示
+        function togglePriceDisplay() {
+            showPurchasePrice = !showPurchasePrice;
+            const btn = document.getElementById("toggle-price-btn");
+            if (showPurchasePrice) {
+                btn.classList.add("active");
+                btn.textContent = "👁️‍🗨️";
+            } else {
+                btn.classList.remove("active");
+                btn.textContent = "👁️";
+            }
+            renderInventoryList();
+        }
+
+        // 销售统计 - 周期切换
+        function onPeriodChange() {
+            const period = document.getElementById("stat-period").value;
+            const dateGroup = document.getElementById("stat-date-group");
+            const todayBtnGroup = document.getElementById("stat-today-btn-group");
+            
+            if (period === "day") {
+                dateGroup.innerHTML = `
+                    <label>选择日期</label>
+                    <input id="stat-date" type="date" onchange="renderProfitStats()" />
+                `;
+                todayBtnGroup.style.display = "block";
+            } else if (period === "month") {
+                dateGroup.innerHTML = `
+                    <label>选择月份</label>
+                    <input id="stat-date" type="month" onchange="renderProfitStats()" />
+                `;
+                todayBtnGroup.style.display = "none";
+            } else if (period === "year") {
+                dateGroup.innerHTML = `
+                    <label>选择年份</label>
+                    <input id="stat-date" type="number" min="2000" max="2100" placeholder="如：2024" onchange="renderProfitStats()" oninput="renderProfitStats()" />
+                `;
+                todayBtnGroup.style.display = "none";
+            }
+            
+            // 设置默认值
+            const { date } = nowInfo();
+            const input = document.getElementById("stat-date");
+            if (period === "day") {
+                input.value = date;
+            } else if (period === "month") {
+                input.value = date.slice(0, 7); // yyyy-mm
+            } else if (period === "year") {
+                input.value = date.slice(0, 4); // yyyy
+            }
+            
+            renderProfitStats();
+        }
+
+        function setTodayStatDate() {
+            const { date } = nowInfo();
+            const input = document.getElementById("stat-date");
+            input.value = date;
+            renderProfitStats();
+        }
+
+        function renderProfitStats() {
+            const period = document.getElementById("stat-period").value;
+            const dateValue = document.getElementById("stat-date").value;
+            const qtyEl = document.getElementById("stat-qty");
+            const amountEl = document.getElementById("stat-amount");
+            const costEl = document.getElementById("stat-cost");
+            const profitEl = document.getElementById("stat-profit");
+            const list = document.getElementById("stat-detail-list");
+            const titleEl = document.getElementById("stat-detail-title");
+            const subtitleEl = document.getElementById("stat-detail-subtitle");
+
+            if (!dateValue) {
+                qtyEl.textContent = "0";
+                amountEl.textContent = "0";
+                costEl.textContent = "0";
+                profitEl.textContent = "0";
+                list.innerHTML =
+                    '<div class="empty"><div class="empty-icon">📅</div>请选择时间进行统计</div>';
+                return;
+            }
+
+            // 根据周期筛选销售记录
+            let filteredSales = [];
+            if (period === "day") {
+                filteredSales = store.sales.filter((s) => s.date === dateValue);
+                titleEl.textContent = "当日规格明细";
+                subtitleEl.textContent = "按【品牌 + 宽度/扁平比/直径】汇总；价格为加权平均单价";
+            } else if (period === "month") {
+                const monthStr = dateValue; // yyyy-mm
+                filteredSales = store.sales.filter((s) => s.date.startsWith(monthStr));
+                titleEl.textContent = "当月规格明细";
+                subtitleEl.textContent = "按【品牌 + 宽度/扁平比/直径】汇总；价格为加权平均单价";
+            } else if (period === "year") {
+                const yearStr = String(dateValue); // yyyy
+                filteredSales = store.sales.filter((s) => s.date.startsWith(yearStr));
+                titleEl.textContent = "当年规格明细";
+                subtitleEl.textContent = "按【品牌 + 宽度/扁平比/直径】汇总；价格为加权平均单价";
+            }
+
+            if (!filteredSales.length) {
+                qtyEl.textContent = "0";
+                amountEl.textContent = "0";
+                costEl.textContent = "0";
+                profitEl.textContent = "0";
+                const periodText = period === "day" ? "日期" : period === "month" ? "月份" : "年份";
+                list.innerHTML =
+                    `<div class="empty"><div class="empty-icon">📅</div>该${periodText}暂无卖出记录</div>`;
+                return;
+            }
+
+            let totalQty = 0;
+            let totalAmount = 0;
+            let totalCost = 0;
+            const map = {};
+
+            filteredSales.forEach((s) => {
+                const k = specKey(s.brand, s.width, s.ratio, s.diameter);
+                const amount = s.qty * s.price;
+                totalQty += s.qty;
+                totalAmount += amount;
+                
+                // 计算进货成本（使用当前加权平均价格）
+                const priceInfo = store.purchasePrices[k];
+                const costPrice = priceInfo && priceInfo.avgPrice > 0 ? priceInfo.avgPrice : 0;
+                const cost = s.qty * costPrice;
+                totalCost += cost;
+                
+                if (!map[k]) {
+                    map[k] = {
+                        brand: s.brand,
+                        width: s.width,
+                        ratio: s.ratio,
+                        diameter: s.diameter,
+                        qty: 0,
+                        amount: 0,
+                        cost: 0
+                    };
+                }
+                map[k].qty += s.qty;
+                map[k].amount += amount;
+                map[k].cost += cost;
+            });
+
+            const totalProfit = totalAmount - totalCost;
+
+            qtyEl.textContent = totalQty;
+            amountEl.textContent = totalAmount.toFixed(2);
+            costEl.textContent = totalCost.toFixed(2);
+            
+            // 利润显示，负数用红色
+            profitEl.textContent = totalProfit.toFixed(2);
+            if (totalProfit >= 0) {
+                profitEl.style.color = "#28a745";
+            } else {
+                profitEl.style.color = "#dc3545";
+            }
+
+            const rows = Object.values(map);
+            rows.sort((a, b) => b.qty - a.qty);
+
+            list.innerHTML = rows
+                .map((row) => {
+                    const spec = specLabel(
+                        row.width,
+                        row.ratio,
+                        row.diameter
+                    );
+                    const avgPrice =
+                        row.qty > 0 ? row.amount / row.qty : 0;
+                    const profit = row.amount - row.cost;
+                    const profitText = profit >= 0 
+                        ? `<span style="color: #28a745;">利润：${profit.toFixed(2)} 元</span>`
+                        : `<span style="color: #dc3545;">利润：${profit.toFixed(2)} 元</span>`;
+                    return `
+                <div class="list-item">
+                    <div class="list-item-main">
+                        <div class="list-title">${row.brand} · ${spec}</div>
+                        <div class="list-sub">
+                            数量：<span class="qty-text">${row.qty}</span> 条，
+                            销售金额：${row.amount.toFixed(2)} 元，
+                            进货成本：${row.cost.toFixed(2)} 元，
+                            ${profitText}，
+                            平均单价：${avgPrice.toFixed(2)} 元/条
+                        </div>
+                    </div>
+                </div>
+            `;
+                })
+                .join("");
+        }
+
+        // 兼容旧函数名
+        function renderDailyStats() {
+            renderProfitStats();
+        }
+
+        // 数据导出导入
+        function exportData() {
+            const json = JSON.stringify(store, null, 2);
+            const blob = new Blob([json], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const date = nowInfo().date;
+            a.href = url;
+            a.download = `轮胎进销存数据_${date}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showAlert("数据已导出为 JSON 文件");
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (
+                        !parsed ||
+                        !parsed.brands ||
+                        !parsed.widths ||
+                        !parsed.ratios ||
+                        !parsed.diameters ||
+                        !parsed.purchases ||
+                        !parsed.sales ||
+                        !parsed.inventory
+                    ) {
+                        alert("JSON 结构不符合要求，请检查文件。");
+                        e.target.value = "";
+                        return;
+                    }
+                    if (
+                        !confirm(
+                            "导入数据会覆盖当前所有数据，确定要继续吗？"
+                        )
+                    ) {
+                        e.target.value = "";
+                        return;
+                    }
+                    store = parsed;
+                    saveStore();
+                    initUI();
+                    showAlert("数据导入成功");
+                } catch (err) {
+                    alert("数据导入失败：" + err.message);
+                }
+                e.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        // 解析规格字符串，返回 {width, ratio, diameter}
+        function parseSpec(specStr) {
+            if (!specStr || typeof specStr !== 'string') {
+                return null;
+            }
+            
+            // 清理字符串
+            specStr = specStr.trim().toUpperCase();
+            
+            // 处理特殊格式：205/55R15（R在中间没有斜杠）
+            specStr = specStr.replace(/(\d+)(R)(\d+)/g, '$1/$2$3');
+            
+            // 处理各种格式：
+            // 235/50R/17 -> 235, 50, R17
+            // 215/55/17 -> 215, 55, R17
+            // 185/R/14 -> 185, (空), R14
+            // 165/70R/14 -> 165, 70, R14
+            // 205/55R15 -> 205, 55, R15
+            
+            let parts = specStr.split('/');
+            if (parts.length < 2) {
+                return null;
+            }
+            
+            const width = parts[0].trim();
+            if (!width || !/^\d+$/.test(width)) {
+                return null;
+            }
+            
+            let ratio = '';
+            let diameter = '';
+            
+            // 处理错误格式：185/175/65R/14（可能是185/65R/14）
+            if (parts.length > 3) {
+                // 尝试找到正确的扁平比和直径
+                // 查找包含R的部分
+                let rIndex = -1;
+                for (let i = 1; i < parts.length; i++) {
+                    if (parts[i].trim().includes('R')) {
+                        rIndex = i;
+                        break;
+                    }
+                }
+                
+                if (rIndex > 0) {
+                    // 找到R，提取直径
+                    const rPart = parts[rIndex].trim();
+                    diameter = rPart.replace(/[^R0-9]/g, '');
+                    if (!diameter.startsWith('R')) {
+                        diameter = 'R' + diameter.replace('R', '');
+                    }
+                    
+                    // 提取扁平比：R前面最近的有效数字
+                    if (rIndex > 1) {
+                        // 检查R前面是否有数字部分
+                        const beforeR = rPart.match(/^(\d+)/);
+                        if (beforeR) {
+                            ratio = beforeR[1];
+                        } else {
+                            // 从前面部分找扁平比
+                            for (let i = rIndex - 1; i >= 1; i--) {
+                                const part = parts[i].trim();
+                                if (/^\d+$/.test(part) && part.length <= 3) {
+                                    ratio = part;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // 没有找到R，尝试从最后一部分提取直径
+                    const lastPart = parts[parts.length - 1].trim();
+                    if (/^\d+$/.test(lastPart)) {
+                        diameter = 'R' + lastPart;
+                        // 从倒数第二部分提取扁平比
+                        if (parts.length >= 3) {
+                            const secondLast = parts[parts.length - 2].trim();
+                            if (/^\d+$/.test(secondLast) && secondLast.length <= 3) {
+                                ratio = secondLast;
+                            }
+                        }
+                    }
+                }
+            } else {
+                // 正常格式处理
+                if (parts.length === 2) {
+                    // 两部分：宽度/直径 或 宽度/扁平比R直径
+                    const part2 = parts[1].trim();
+                    if (part2.includes('R')) {
+                        // 格式：宽度/扁平比R直径 或 宽度/R直径
+                        const match = part2.match(/^(\d*)R(\d+)$/);
+                        if (match) {
+                            ratio = match[1] || '';
+                            diameter = 'R' + match[2];
+                        } else {
+                            diameter = part2.replace(/[^R0-9]/g, '');
+                            if (!diameter.startsWith('R')) {
+                                diameter = 'R' + diameter.replace('R', '');
+                            }
+                        }
+                    } else if (/^\d+$/.test(part2)) {
+                        // 纯数字，当作直径
+                        diameter = 'R' + part2;
+                    }
+                } else if (parts.length === 3) {
+                    // 三部分：宽度/扁平比/直径 或 宽度/扁平比R/直径
+                    ratio = parts[1].trim();
+                    const part3 = parts[2].trim();
+                    if (part3.includes('R')) {
+                        diameter = part3.replace(/[^R0-9]/g, '');
+                        if (!diameter.startsWith('R')) {
+                            diameter = 'R' + diameter.replace('R', '');
+                        }
+                    } else if (/^\d+$/.test(part3)) {
+                        diameter = 'R' + part3;
+                    }
+                }
+            }
+            
+            // 如果没有找到直径，尝试从整个字符串中提取
+            if (!diameter) {
+                const rMatch = specStr.match(/R(\d+)/);
+                if (rMatch) {
+                    diameter = 'R' + rMatch[1];
+                    // 尝试提取扁平比
+                    if (!ratio) {
+                        const beforeR = specStr.substring(0, specStr.indexOf('R'));
+                        const ratioMatch = beforeR.match(/\/(\d+)$/);
+                        if (ratioMatch) {
+                            ratio = ratioMatch[1];
+                        }
+                    }
+                } else {
+                    // 没有R，尝试从最后一部分提取直径
+                    const lastPart = parts[parts.length - 1].trim();
+                    if (/^\d+$/.test(lastPart)) {
+                        diameter = 'R' + lastPart;
+                        if (parts.length >= 2) {
+                            ratio = parts[parts.length - 2].trim();
+                        }
+                    }
+                }
+            }
+            
+            // 验证结果
+            if (!width || !diameter || !/^R\d+$/.test(diameter)) {
+                return null;
+            }
+            
+            return {
+                width: width,
+                ratio: ratio || '',
+                diameter: diameter
+            };
+        }
+
+        // Excel/文本文件导入初始库存
+        function importExcelData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const fileName = file.name.toLowerCase();
+            const isExcel = fileName.endsWith('.xlsx') || fileName.endsWith('.xls');
+            const isText = fileName.endsWith('.txt') || fileName.endsWith('.csv');
+            
+            if (!isExcel && !isText) {
+                alert("请选择Excel文件(.xlsx, .xls)或文本文件(.txt, .csv)");
+                e.target.value = "";
+                return;
+            }
+            
+            if (!confirm("导入会清空现有库存数据并重新初始化，确定要继续吗？")) {
+                e.target.value = "";
+                return;
+            }
+            
+            const reader = new FileReader();
+            
+            if (isExcel) {
+                // Excel文件处理
+                reader.onload = function(ev) {
+                    try {
+                        const data = new Uint8Array(ev.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+                        processImportData(jsonData);
+                    } catch (err) {
+                        alert("Excel文件解析失败：" + err.message);
+                        e.target.value = "";
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                // 文本文件处理
+                reader.onload = function(ev) {
+                    try {
+                        const text = ev.target.result;
+                        const lines = text.split(/\r?\n/).filter(line => line.trim());
+                        const data = lines.map(line => {
+                            // 支持制表符和空格分隔
+                            return line.split(/\t| {2,}/).map(cell => cell.trim()).filter(cell => cell);
+                        });
+                        processImportData(data);
+                    } catch (err) {
+                        alert("文本文件解析失败：" + err.message);
+                        e.target.value = "";
+                    }
+                };
+                reader.readAsText(file, 'UTF-8');
+            }
+        }
+
+        // 处理导入的数据
+        function processImportData(rows) {
+            if (!rows || rows.length === 0) {
+                alert("文件为空或格式不正确");
+                return;
+            }
+            
+            const brandsSet = new Set(store.brands);
+            const widthsSet = new Set(store.widths);
+            const ratiosSet = new Set(store.ratios);
+            const diametersSet = new Set(store.diameters);
+            
+            const newPurchases = [];
+            const newInventory = {};
+            const newPurchasePrices = {};
+            const errors = [];
+            let successCount = 0;
+            
+            // 清空现有库存相关数据
+            store.inventory = {};
+            store.purchasePrices = {};
+            
+            const { date, dateTime } = nowInfo();
+            
+            rows.forEach((row, index) => {
+                // 跳过空行
+                if (!row || row.length < 4) {
+                    return;
+                }
+                
+                const brand = String(row[0] || '').trim();
+                const specStr = String(row[1] || '').trim();
+                const qtyStr = String(row[2] || '').trim();
+                const priceStr = String(row[3] || '').trim();
+                
+                if (!brand || !specStr) {
+                    return;
+                }
+                
+                // 解析规格
+                const spec = parseSpec(specStr);
+                if (!spec) {
+                    errors.push(`第${index + 1}行：规格格式不正确 "${specStr}"`);
+                    return;
+                }
+                
+                const qty = Number(qtyStr);
+                const price = Number(priceStr);
+                
+                if (isNaN(qty) || qty < 0) {
+                    errors.push(`第${index + 1}行：数量无效 "${qtyStr}"`);
+                    return;
+                }
+                
+                if (isNaN(price) || price < 0) {
+                    errors.push(`第${index + 1}行：成本价无效 "${priceStr}"`);
+                    return;
+                }
+                
+                // 添加到品牌列表
+                if (brand && !brandsSet.has(brand)) {
+                    brandsSet.add(brand);
+                    store.brands.push(brand);
+                }
+                
+                // 添加到宽度列表
+                if (spec.width && !widthsSet.has(spec.width)) {
+                    widthsSet.add(spec.width);
+                    store.widths.push(spec.width);
+                }
+                
+                // 添加到扁平比列表
+                if (spec.ratio && !ratiosSet.has(spec.ratio)) {
+                    ratiosSet.add(spec.ratio);
+                    store.ratios.push(spec.ratio);
+                }
+                
+                // 添加到直径列表
+                if (spec.diameter && !diametersSet.has(spec.diameter)) {
+                    diametersSet.add(spec.diameter);
+                    store.diameters.push(spec.diameter);
+                }
+                
+                // 创建库存记录
+                const key = specKey(brand, spec.width, spec.ratio, spec.diameter);
+                newInventory[key] = (newInventory[key] || 0) + qty;
+                
+                // 创建进货记录
+                if (qty > 0) {
+                    newPurchases.push({
+                        id: Date.now() + Math.random() + index,
+                        brand: brand,
+                        width: spec.width,
+                        ratio: spec.ratio,
+                        diameter: spec.diameter,
+                        qty: qty,
+                        price: price || 0,
+                        date: date,
+                        dateTime: dateTime
+                    });
+                    
+                    // 更新进货价格
+                    if (price > 0) {
+                        if (!newPurchasePrices[key]) {
+                            newPurchasePrices[key] = { totalAmount: 0, totalQty: 0, avgPrice: 0 };
+                        }
+                        newPurchasePrices[key].totalAmount += price * qty;
+                        newPurchasePrices[key].totalQty += qty;
+                        newPurchasePrices[key].avgPrice = newPurchasePrices[key].totalAmount / newPurchasePrices[key].totalQty;
+                    }
+                    
+                    successCount++;
+                }
+            });
+            
+            // 排序品牌和规格维度
+            store.brands.sort();
+            store.widths.sort((a, b) => Number(a) - Number(b));
+            store.ratios.sort((a, b) => Number(a) - Number(b));
+            store.diameters.sort((a, b) => {
+                const na = Number(a.replace(/[^0-9]/g, "") || "0");
+                const nb = Number(b.replace(/[^0-9]/g, "") || "0");
+                return na - nb;
+            });
+            
+            // 更新数据
+            store.inventory = newInventory;
+            store.purchasePrices = newPurchasePrices;
+            store.purchases = [...store.purchases, ...newPurchases];
+            
+            saveStore();
+            initUI();
+            
+            let message = `导入完成！成功导入 ${successCount} 条记录`;
+            if (errors.length > 0) {
+                message += `\n\n有 ${errors.length} 条记录解析失败：\n` + errors.slice(0, 10).join('\n');
+                if (errors.length > 10) {
+                    message += `\n...还有 ${errors.length - 10} 条错误`;
+                }
+            }
+            alert(message);
+            showAlert(`成功导入 ${successCount} 条库存记录`);
+        }
+
+        function clearAllData() {
+            if (!confirm("确定要清空所有数据吗？此操作不可恢复！")) return;
+            if (!confirm("再次确认：真的要清空所有进货、卖出和库存数据吗？")) return;
+
+            store = {
+                brands: [...DEFAULT_BRANDS],
+                widths: [...DEFAULT_WIDTHS],
+                ratios: [...DEFAULT_RATIOS],
+                diameters: [...DEFAULT_DIAMETERS],
+                purchases: [],
+                sales: [],
+                inventory: {},
+                purchasePrices: {}
+            };
+            saveStore();
+            initUI();
+            showAlert("所有数据已清空");
+        }
+
+        // 初始化 UI
+        function initUI() {
+            renderBrandList();
+            renderWidthList();
+            renderRatioList();
+            renderDiameterList();
+
+            refreshAllBrandSelects();
+            refreshAllDimensionSelects();
+
+            renderPurchaseList();
+            renderSaleList();
+
+            updateInventorySummary();
+            
+            // 初始化价格显示按钮状态
+            const btn = document.getElementById("toggle-price-btn");
+            if (btn) {
+                showPurchasePrice = false;
+                btn.classList.remove("active");
+                btn.textContent = "👁️";
+            }
+            
+            renderInventoryList();
+
+            refreshPurchaseForm();
+            refreshSaleForm();
+            
+            // 初始化统计页面
+            const periodSelect = document.getElementById("stat-period");
+            if (periodSelect) {
+                onPeriodChange();
+            } else {
+                renderProfitStats();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadFontSize();
+            loadStore();
+            initUI();
+        });
+    </script>
+</body>
+</html>
+
